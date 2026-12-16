@@ -1,0 +1,17 @@
+# Throwaway app whose only job is to make Xcode create a development profile (see ../new_profile.sh).
+name: GtavProfile
+targets:
+  GtavProfile:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - main.m
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${BUNDLE_ID}
+        DEVELOPMENT_TEAM: ${TEAM_ID}
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"

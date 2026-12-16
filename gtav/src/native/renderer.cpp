@@ -65,6 +65,8 @@ REXCVAR_DEFINE_DOUBLE(gtav_native_slow_gpu_ms, GTAV_SLOW_GPU_MS_DEFAULT, "GTAV",
                       "Diagnostic: when the GPU frame averages over this (ms, over a 300-frame report), time the "
                       "next 60 frames pass by pass and log the table (at most three a run; 0: never)");
 REXCVAR_DEFINE_BOOL(gtav_native_vsync, false, "GTAV", "Native renderer: wait for vertical sync when presenting (off by default: uncapped)");
+REXCVAR_DEFINE_BOOL(gtav_ipad_full_screen, true, "GTAV",
+                    "iPad: have the game draw its own 4:3 mode and fill the screen with it (no bars, nothing stretched)");
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 extern "C" long long gtav_ios_clear_metal_cache();  // ios_setup.mm; bytes removed
 #endif
@@ -1602,10 +1604,15 @@ class Renderer {
     if (key_replay_.exchange(false)) WriteReplay(frame.index);
     if (front) {
 #if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
-      // Phone screens are wider than 16:9: keep the game's aspect ratio with black bars.
+      // Phone screens are wider than 16:9: keep the game's aspect ratio with black bars. With a
+      // video mode narrower than 4:3 (1024x770; gtav_app.h sets it on iPad) the game draws its own
+      // 4:3 picture: on a screen near 4:3 that fills the width, trimming a little top and bottom.
       {
-        float fw = float(w), fh = float(h), vw = fw, vh = fh;
-        if (fw * 9.0f > fh * 16.0f) vw = fh * 16.0f / 9.0f; else vh = fw * 9.0f / 16.0f;
+        static const bool narrow = std::atoi(rex::cvar::GetFlagByName("video_mode_width").c_str()) * 3 <
+                                   std::atoi(rex::cvar::GetFlagByName("video_mode_height").c_str()) * 4;
+        float fw = float(w), fh = float(h), aspect = narrow ? 4.0f / 3.0f : 16.0f / 9.0f;
+        float vw = fw, vh = fw / aspect;
+        if (vh > fh && !(narrow && fw < fh * 1.6f)) { vh = fh; vw = fh * aspect; }
         list_->clearColor(0, plume::RenderColor(0.0f, 0.0f, 0.0f, 1.0f));
         list_->setViewports(plume::RenderViewport((fw - vw) * 0.5f, (fh - vh) * 0.5f, vw, vh));
       }

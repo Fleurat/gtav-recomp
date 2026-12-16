@@ -10,6 +10,8 @@ namespace gtav::ios_setup {
 // Documents/data: game/, update/ and user/ (the Mac install's layout).
 std::filesystem::path DataRoot();
 bool DataInstalled();
+// True on an iPad.
+bool IsPad();
 // Shows the setup screen over the game window (UI thread). `done` runs on the UI thread once the
 // data is installed; the screen stays up (with the error) when an install fails.
 void Show(std::function<void()> done);

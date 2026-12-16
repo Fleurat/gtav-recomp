@@ -483,6 +483,8 @@ fs::path DataRoot() { return Documents() / "data"; }
 
 bool DataInstalled() { return loader::IsDataInstalled(Documents()); }
 
+bool IsPad() { return UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad; }
+
 void Show(std::function<void()> done) {
   GtavSetupController* c = [[GtavSetupController alloc] init];
   c.modalPresentationStyle = UIModalPresentationFullScreen;

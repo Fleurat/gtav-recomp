@@ -22,6 +22,8 @@
 #endif
 #if defined(__APPLE__) && TARGET_OS_IPHONE
 #include "ios_setup.h"
+#include <rex/cvar.h>
+REXCVAR_DECLARE(bool, gtav_ipad_full_screen);
 #endif
 
 #include <atomic>
@@ -52,6 +54,15 @@ class GtavApp : public rex::ReXApp {
     // it again when it starts.
     gtav::native::menu::LoadSettings();
     gtav::native::controls::Load();  // key bindings, mouse options, controller remap (controls.ini)
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+    // iPad: its screen is close to 4:3, so the game draws its own 4:3 mode (any video mode narrower
+    // than 4:3 does it) and the renderer fills the screen. A video mode given in args.txt wins.
+    if (REXCVAR_GET(gtav_ipad_full_screen) && gtav::ios_setup::IsPad() &&
+        !rex::cvar::HasNonDefaultValue("video_mode_width") && !rex::cvar::HasNonDefaultValue("video_mode_height")) {
+      rex::cvar::SetFlagByName("video_mode_width", "1024");
+      rex::cvar::SetFlagByName("video_mode_height", "770");
+    }
+#endif
     config.input_factory = [](bool tool_mode) -> std::unique_ptr<rex::system::IInputSystem> {
       auto input = rex::input::CreateDefaultInputSystem(tool_mode);
       if (!tool_mode) input->AddDriver(gtav::native::touch::CreateDriver());
